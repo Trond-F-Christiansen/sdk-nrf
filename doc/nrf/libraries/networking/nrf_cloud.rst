@@ -180,6 +180,11 @@ When receiving the :c:enumerator:`NRF_CLOUD_EVT_FOTA_DONE` event, the applicatio
 The message payload of the :c:enumerator:`NRF_CLOUD_EVT_FOTA_DONE` event contains the :c:enum:`nrf_cloud_fota_type` value.
 If the value equals :c:enumerator:`NRF_CLOUD_FOTA_MODEM_DELTA`, the application can optionally avoid a reboot by reinitializing the modem library and then calling the :c:func:`nrf_cloud_modem_fota_completed` function.
 
+When using the FOTA poll library (:kconfig:option:`CONFIG_NRF_CLOUD_FOTA_POLL`), a FOTA job source that is local to the device can use the :c:enumerator:`NRF_CLOUD_FOTA_MODEM_ANY` job type for modem firmware.
+The type is available when both delta and full modem updates are supported, see :kconfig:option:`CONFIG_NRF_CLOUD_FOTA_TYPE_MODEM_ANY_SUPPORTED`.
+The library accepts either kind of modem image for such a job, and resolves the job type to :c:enumerator:`NRF_CLOUD_FOTA_MODEM_DELTA` or :c:enumerator:`NRF_CLOUD_FOTA_MODEM_FULL` when the download is finished.
+The type is never sent to or accepted from nRF Cloud.
+
 See `nRF Cloud FOTA`_ for details on the FOTA service in nRF Cloud.
 See `nRF Cloud MQTT FOTA`_ for MQTT-specific FOTA details such as topics and payload formats.
 

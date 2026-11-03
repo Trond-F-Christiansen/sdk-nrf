@@ -163,6 +163,35 @@ static void cancel_if_job_is_not_valid(struct nrf_cloud_fota_poll_ctx *ctx, uint
 /****************************************************/
 /* End of transport-specific wrappers.              */
 /****************************************************/
+
+/* Resolve a job of type NRF_CLOUD_FOTA_MODEM_ANY to the delta or full modem type of the image
+ * that was downloaded. Jobs of any other type are left untouched.
+ *
+ * @retval 0 The job type is concrete.
+ * @retval -EPROTOTYPE The downloaded image is not a modem image.
+ */
+static int resolve_job_type(void)
+{
+	if (job.type != NRF_CLOUD_FOTA_MODEM_ANY) {
+		return 0;
+	}
+
+	switch (fota_download_target()) {
+	case DFU_TARGET_IMAGE_TYPE_MODEM_DELTA:
+		job.type = NRF_CLOUD_FOTA_MODEM_DELTA;
+		break;
+	case DFU_TARGET_IMAGE_TYPE_FULL_MODEM:
+		job.type = NRF_CLOUD_FOTA_MODEM_FULL;
+		break;
+	default:
+		LOG_ERR("Unexpected image type %d for a modem FOTA job", fota_download_target());
+		return -EPROTOTYPE;
+	}
+
+	LOG_INF("Modem FOTA image resolved to type %d", job.type);
+	return 0;
+}
+
 static void fota_dl_handler(const struct fota_download_evt *evt)
 {
 	LOG_DBG("evt: %d", evt->id);
@@ -175,6 +204,23 @@ static void fota_dl_handler(const struct fota_download_evt *evt)
 	switch (evt->id) {
 	case FOTA_DOWNLOAD_EVT_FINISHED:
 		LOG_DBG("FOTA download finished");
+
+		if (resolve_job_type()) {
+			fota_status = NRF_CLOUD_FOTA_FAILED;
+			fota_status_details = FOTA_STATUS_DETAILS_MISMATCH;
+
+			if (ctx_ptr->is_nonblocking) {
+				k_work_cancel_delayable(&ctx_ptr->timeout_work);
+				nrf_cloud_download_end();
+				ctx_ptr->status_fn(fota_status, fota_status_details);
+
+				(void)update_job_status(ctx_ptr);
+				nrf_cloud_coap_fota_job_free(&job);
+			} else {
+				k_sem_give(&fota_download_sem);
+			}
+			break;
+		}
 
 		on_download_evt_finished(ctx_ptr, job.type);
 		break;
@@ -461,6 +507,18 @@ static int start_download(void)
 			ctx_ptr->img_type = DFU_TARGET_IMAGE_TYPE_FULL_MODEM;
 		} else {
 			LOG_ERR("Not configured for full modem FOTA");
+			ret = -EFTYPE;
+		}
+		break;
+	case NRF_CLOUD_FOTA_MODEM_ANY:
+		/* The image type is detected from the first fragment and the job type is
+		 * resolved when the download finishes, see resolve_job_type().
+		 */
+		if (IS_ENABLED(CONFIG_NRF_CLOUD_FOTA_TYPE_MODEM_ANY_SUPPORTED)) {
+			ctx_ptr->img_type = DFU_TARGET_IMAGE_TYPE_MODEM_DELTA |
+					    DFU_TARGET_IMAGE_TYPE_FULL_MODEM;
+		} else {
+			LOG_ERR("Not configured for delta and full modem FOTA");
 			ret = -EFTYPE;
 		}
 		break;

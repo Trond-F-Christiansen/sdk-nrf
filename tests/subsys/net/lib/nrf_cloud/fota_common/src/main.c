@@ -41,11 +41,11 @@ ZTEST(nrf_cloud_fota_common_test, test_nrf_cloud_fota_is_type_modem)
 {
 	/* Test range beyond enum values */
 	for (enum nrf_cloud_fota_type fota_type = NRF_CLOUD_FOTA_TYPE__FIRST - 1;
-	     fota_type <= NRF_CLOUD_FOTA_TYPE__INVALID + 1;
-	     ++fota_type) {
+	     fota_type <= NRF_CLOUD_FOTA_MODEM_ANY + 1; ++fota_type) {
 
 		if ((fota_type == NRF_CLOUD_FOTA_MODEM_FULL) ||
-		    (fota_type == NRF_CLOUD_FOTA_MODEM_DELTA)) {
+		    (fota_type == NRF_CLOUD_FOTA_MODEM_DELTA) ||
+		    (fota_type == NRF_CLOUD_FOTA_MODEM_ANY)) {
 			zassert_true(nrf_cloud_fota_is_type_modem(fota_type),
 				     "Modem FOTA type not detected");
 		} else {
@@ -87,6 +87,15 @@ ZTEST(nrf_cloud_fota_common_test, test_nrf_cloud_fota_is_type_enabled)
 		      ret,
 		      "FULL MODEM FOTA enabled should correspond to the value of: "
 		      "CONFIG_NRF_CLOUD_FOTA_FULL_MODEM_UPDATE + CONFIG_NRF_MODEM");
+
+	ret = nrf_cloud_fota_is_type_enabled(NRF_CLOUD_FOTA_MODEM_ANY);
+	zassert_equal(IS_ENABLED(CONFIG_NRF_CLOUD_FOTA_POLL) &&
+			      IS_ENABLED(CONFIG_NRF_CLOUD_FOTA_FULL_MODEM_UPDATE) &&
+			      IS_ENABLED(CONFIG_NRF_MODEM),
+		      ret,
+		      "ANY MODEM FOTA enabled should correspond to the value of: "
+		      "CONFIG_NRF_CLOUD_FOTA_POLL + CONFIG_NRF_CLOUD_FOTA_FULL_MODEM_UPDATE + "
+		      "CONFIG_NRF_MODEM");
 
 	ret = nrf_cloud_fota_is_type_enabled(NRF_CLOUD_FOTA_TYPE__INVALID);
 	zassert_false(ret, "return should be false when invalid FOTA type is provided");
@@ -223,7 +232,7 @@ ZTEST(nrf_cloud_fota_common_test, test_nrf_cloud_pending_fota_job_process_unknow
 	bool reboot_required;
 
 	job.validate = NRF_CLOUD_FOTA_VALIDATE_PENDING;
-	job.type = NRF_CLOUD_FOTA_TYPE__INVALID + 1;
+	job.type = NRF_CLOUD_FOTA_MODEM_ANY + 1;
 
 	int ret = nrf_cloud_pending_fota_job_process(&job, &reboot_required);
 

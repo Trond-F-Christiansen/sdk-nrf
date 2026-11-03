@@ -170,6 +170,14 @@ config NRF_CLOUD_FOTA_TYPE_MODEM_FULL_SUPPORTED
 	help
 	  This symbol is y when full modem FOTA is supported by the configuration.
 
+config NRF_CLOUD_FOTA_TYPE_MODEM_ANY_SUPPORTED
+	bool
+	default y if (NRF_CLOUD_FOTA_TYPE_MODEM_DELTA_SUPPORTED && \
+		      NRF_CLOUD_FOTA_TYPE_MODEM_FULL_SUPPORTED && NRF_CLOUD_FOTA_POLL)
+	help
+	  This symbol is y when a local modem FOTA job can be of either the delta or the full
+	  type (NRF_CLOUD_FOTA_MODEM_ANY), resolved from the downloaded image.
+
 config NRF_CLOUD_FOTA_TYPE_SMP_SUPPORTED
 	bool
 	default y if NRF_CLOUD_FOTA_SMP

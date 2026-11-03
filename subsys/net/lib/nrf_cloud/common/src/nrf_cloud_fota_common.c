@@ -408,7 +408,8 @@ int nrf_cloud_fota_smp_install(void)
 
 bool nrf_cloud_fota_is_type_modem(const enum nrf_cloud_fota_type type)
 {
-	return ((type == NRF_CLOUD_FOTA_MODEM_DELTA) || (type == NRF_CLOUD_FOTA_MODEM_FULL));
+	return ((type == NRF_CLOUD_FOTA_MODEM_DELTA) || (type == NRF_CLOUD_FOTA_MODEM_FULL) ||
+		(type == NRF_CLOUD_FOTA_MODEM_ANY));
 }
 
 int nrf_cloud_bootloader_fota_slot_set(struct nrf_cloud_settings_fota_job *const job)
@@ -516,6 +517,8 @@ bool nrf_cloud_fota_is_type_enabled(const enum nrf_cloud_fota_type type)
 		return IS_ENABLED(CONFIG_NRF_CLOUD_FOTA_TYPE_MODEM_DELTA_SUPPORTED);
 	case NRF_CLOUD_FOTA_MODEM_FULL:
 		return IS_ENABLED(CONFIG_NRF_CLOUD_FOTA_TYPE_MODEM_FULL_SUPPORTED);
+	case NRF_CLOUD_FOTA_MODEM_ANY:
+		return IS_ENABLED(CONFIG_NRF_CLOUD_FOTA_TYPE_MODEM_ANY_SUPPORTED);
 	case NRF_CLOUD_FOTA_SMP:
 		return IS_ENABLED(CONFIG_NRF_CLOUD_FOTA_TYPE_SMP_SUPPORTED);
 	default:

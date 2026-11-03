@@ -1280,6 +1280,10 @@ Libraries for networking
       Previously, when ``SO_KEEPOPEN`` was in use, a send could block indefinitely when the modem send buffer was full, for example, after losing LTE coverage.
       The default timeout is 20 seconds.
 
+    * The :c:enumerator:`NRF_CLOUD_FOTA_MODEM_ANY` FOTA job type and the :kconfig:option:`CONFIG_NRF_CLOUD_FOTA_TYPE_MODEM_ANY_SUPPORTED` Kconfig option.
+      This local-only type lets FOTA job sources that cannot tell delta and full modem images apart before the download, such as a custom backend of the nRF Cloud FOTA poll library, serve both through a single job type.
+      The library detects the image type while downloading, and resolves the job to :c:enumerator:`NRF_CLOUD_FOTA_MODEM_DELTA` or :c:enumerator:`NRF_CLOUD_FOTA_MODEM_FULL`.
+
   * Updated the logging of location requests that nRF Cloud cannot resolve (error code ``40410``).
     Instead of several errors, the library now logs a single warning, as this can happen in normal circumstances, for example, with unknown Wi-Fi access points.
 

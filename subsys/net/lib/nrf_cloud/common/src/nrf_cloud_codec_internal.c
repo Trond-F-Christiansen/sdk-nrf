@@ -1551,7 +1551,9 @@ int nrf_cloud_fota_job_decode(struct nrf_cloud_fota_job_info *const job_info,
 		goto cleanup;
 	}
 
-	/* Check that the FOTA type is valid */
+	/* Check that the FOTA type is valid. NRF_CLOUD_FOTA_MODEM_ANY is local only and
+	 * is placed after NRF_CLOUD_FOTA_TYPE__INVALID, so it is never accepted.
+	 */
 	if (job_info->type < NRF_CLOUD_FOTA_TYPE__FIRST ||
 	    job_info->type >= NRF_CLOUD_FOTA_TYPE__INVALID) {
 		LOG_ERR("Invalid FOTA type: %d", job_info->type);

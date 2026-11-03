@@ -311,7 +311,21 @@ enum nrf_cloud_fota_type {
 	/** Auxiliary device updated using SMP */
 	NRF_CLOUD_FOTA_SMP = 6,
 
-	NRF_CLOUD_FOTA_TYPE__INVALID
+	NRF_CLOUD_FOTA_TYPE__INVALID,
+
+	/** Modem update where the image is either a delta or a full image.
+	 *
+	 *  This type is local to the device: it is never sent to or received from nRF Cloud.
+	 *  It is meant for FOTA job sources that cannot tell the two kinds of modem images apart
+	 *  before the download. The FOTA poll library resolves it to NRF_CLOUD_FOTA_MODEM_DELTA
+	 *  or NRF_CLOUD_FOTA_MODEM_FULL once the image type has been detected from the first
+	 *  downloaded fragment, so the resolved type is the one reported in the pending job.
+	 *
+	 *  The type is placed after NRF_CLOUD_FOTA_TYPE__INVALID to keep the value of
+	 *  NRF_CLOUD_FOTA_TYPE__INVALID, which is stored in the settings, unchanged. Because of
+	 *  this, a type received from nRF Cloud is never accepted as this type.
+	 */
+	NRF_CLOUD_FOTA_MODEM_ANY
 };
 
 /** Size of nRF Cloud FOTA job ID; version 4 UUID: 32 bytes, 4 hyphens, NULL */
