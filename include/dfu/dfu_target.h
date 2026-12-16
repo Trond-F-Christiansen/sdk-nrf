@@ -36,6 +36,8 @@ enum dfu_target_image_type {
 	DFU_TARGET_IMAGE_TYPE_FULL_MODEM = 4,
 	/** SMP external MCU */
 	DFU_TARGET_IMAGE_TYPE_SMP = 8,
+	/** PPR or FLPR firmware in MCUboot format, never detected from data, see dfu_target_vpr.h */
+	DFU_TARGET_IMAGE_TYPE_VPR = 16,
 	/** Custom update implementation */
 	DFU_TARGET_IMAGE_TYPE_CUSTOM = 128,
 	/** Any application image type */

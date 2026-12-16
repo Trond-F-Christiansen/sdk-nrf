@@ -1,0 +1,17 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+/* Run PPR and FLPR in place from their MRAM code partitions instead of copying to TCM. */
+
+&cpuppr_vpr {
+	execution-memory = <&cpuppr_code_partition>;
+	/delete-property/ source-memory;
+};
+
+&cpuflpr_vpr {
+	execution-memory = <&cpuflpr_code_partition>;
+	/delete-property/ source-memory;
+};

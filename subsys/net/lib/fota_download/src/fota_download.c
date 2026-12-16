@@ -15,6 +15,10 @@
 
 #include "fota_download_util.h"
 
+#if defined(CONFIG_DFU_TARGET_VPR)
+#include <dfu/dfu_target_vpr.h>
+#endif
+
 #if defined(CONFIG_DFU_TARGET_MCUBOOT)
 #include <fw_info.h>
 #if CONFIG_TRUSTED_EXECUTION_NONSECURE
@@ -64,6 +68,7 @@ static int socket_retries_left;
 static uint8_t mcuboot_buf[CONFIG_FOTA_DOWNLOAD_MCUBOOT_FLASH_BUF_SZ] __aligned(4);
 #endif
 static enum dfu_target_image_type img_type;
+static int img_num;
 static enum dfu_target_image_type img_type_expected = DFU_TARGET_IMAGE_TYPE_ANY;
 enum flags_t {
 	FLAG_DOWNLOADING,
@@ -186,6 +191,18 @@ static int downloader_callback(const struct downloader_evt *event)
 							       event->fragment.len);
 			}
 
+			img_num = 0;
+#if defined(CONFIG_DFU_TARGET_VPR)
+			if (img_type == DFU_TARGET_IMAGE_TYPE_VPR) {
+				/* The header of a VPR image says which core it is for. */
+				img_num = dfu_target_vpr_img_num_get(event->fragment.buf,
+								     event->fragment.len);
+				if (img_num < 0) {
+					img_type = DFU_TARGET_IMAGE_TYPE_NONE;
+				}
+			}
+#endif
+
 			if (img_type == DFU_TARGET_IMAGE_TYPE_NONE) {
 				LOG_ERR("Unknown image type");
 				set_error_state(FOTA_DOWNLOAD_ERROR_CAUSE_INVALID_UPDATE);
@@ -196,7 +213,7 @@ static int downloader_callback(const struct downloader_evt *event)
 				set_error_state(FOTA_DOWNLOAD_ERROR_CAUSE_TYPE_MISMATCH);
 				err = -EPROTOTYPE;
 			} else {
-				err = dfu_target_init(img_type, 0, file_size,
+				err = dfu_target_init(img_type, img_num, file_size,
 						      dfu_target_callback_handler);
 				if (err == -EFBIG) {
 					LOG_ERR("Image too big");
@@ -232,7 +249,7 @@ static int downloader_callback(const struct downloader_evt *event)
 							FOTA_DOWNLOAD_ERROR_CAUSE_DFU);
 						goto error_and_close;
 					}
-					err = dfu_target_init(img_type, 0, file_size,
+					err = dfu_target_init(img_type, img_num, file_size,
 							      dfu_target_callback_handler);
 					if (err != 0) {
 						LOG_ERR("Failed to re-initialize target, err: %d",
@@ -298,7 +315,7 @@ static int downloader_callback(const struct downloader_evt *event)
 	case DOWNLOADER_EVT_DONE:
 		err = dfu_target_done(true);
 		if (err == 0 && IS_ENABLED(CONFIG_FOTA_CLIENT_AUTOSCHEDULE_UPDATE)) {
-			err = dfu_target_schedule_update(0);
+			err = dfu_target_schedule_update(img_num);
 		}
 
 		if (err != 0) {

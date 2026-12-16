@@ -1,0 +1,19 @@
+#
+# Copyright (c) 2026 Nordic Semiconductor ASA
+#
+# SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+#
+
+mainmenu "VPR DFU test firmware"
+
+config TEST_FW_VERSION
+	int "Version reported to the application core"
+	default 1
+
+config TEST_FW_SHM_ADDR
+	hex "Address of the shared memory area that the application core reads"
+	default 0x2fc0fc00
+	help
+	  0x2fc0fc00 for the PPR, 0x2f89bc00 for the FLPR.
+
+source "Kconfig.zephyr"

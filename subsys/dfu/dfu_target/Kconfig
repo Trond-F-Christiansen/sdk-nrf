@@ -149,6 +149,74 @@ config DFU_TARGET_CUSTOM
 	help
 	  Enable support for custom updates using DFU target
 
+menuconfig DFU_TARGET_VPR
+	bool "VPR (PPR and FLPR) update support"
+	depends on SOC_NRF9251_CPUAPP
+	depends on FLASH_MAP
+	select NRF_SECURITY
+	select PSA_WANT_ALG_SHA_256
+	help
+	  Stage, validate and install firmware for the PPR and FLPR coprocessors.
+	  The install stops the Cellular modem when the coprocessor code partition
+	  is in MRAM10, because MRAM10 cannot be written while the modem is active.
+
+if DFU_TARGET_VPR
+
+config DFU_TARGET_VPR_PPR
+	bool "Support updating the PPR"
+	default y
+	depends on $(dt_nodelabel_enabled,cpuppr_vpr)
+	help
+	  The cpuppr_vpr node must have execution-memory set. It also needs source-memory
+	  if the PPR image is copied to its TCM, otherwise the PPR runs in place.
+
+config DFU_TARGET_VPR_FLPR
+	bool "Support updating the FLPR"
+	default y
+	depends on $(dt_nodelabel_enabled,cpuflpr_vpr)
+	help
+	  The cpuflpr_vpr node must have execution-memory set. It also needs source-memory
+	  if the FLPR image is copied to its TCM, otherwise the FLPR runs in place.
+
+config DFU_TARGET_VPR_STOP_MODEM
+	bool "Stop the modem around the install"
+	default y
+	depends on NRF_MODEM_LIB
+	help
+	  Shut down the modem library before the code partition is written and
+	  initialize it again afterwards. Only done when the code partition is in MRAM10.
+
+config DFU_TARGET_VPR_RESUME_ON_BOOT
+	bool "Complete an interrupted install on boot"
+	default y
+	help
+	  If the previous install did not finish, copy the staged image again during
+	  application initialization.
+
+config DFU_TARGET_VPR_VERIFY_SIGNATURE
+	bool "Verify the image signature"
+	default y
+	select PSA_WANT_ALG_ECDSA
+	select PSA_WANT_ECC_SECP_R1_256
+	select PSA_WANT_KEY_TYPE_ECC_PUBLIC_KEY
+	help
+	  Verify the ECDSA P-256 signature TLV of the staged image against the public
+	  key of DFU_TARGET_VPR_SIGNATURE_KEY_FILE. If disabled, only the SHA-256 hash is checked,
+	  which protects against corruption but not against a malicious image.
+
+config DFU_TARGET_VPR_SIGNATURE_KEY_FILE
+	string "Signing key (PEM)"
+	depends on DFU_TARGET_VPR_VERIFY_SIGNATURE
+	help
+	  PEM file of the ECDSA P-256 key used with vpr_image.py. Only the public key is used and embedded.
+
+config DFU_TARGET_VPR_TEST_HOOKS
+	bool "Test hooks"
+	help
+	  Enable functions that interrupt the install on purpose. For tests only.
+
+endif # DFU_TARGET_VPR
+
 module=DFU_TARGET
 module-str=Device Firmware Upgrade
 source "$(ZEPHYR_BASE)/subsys/logging/Kconfig.template.log_config"

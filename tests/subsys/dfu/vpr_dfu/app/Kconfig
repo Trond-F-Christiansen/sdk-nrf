@@ -1,0 +1,12 @@
+#
+# Copyright (c) 2026 Nordic Semiconductor ASA
+#
+# SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+#
+
+mainmenu "VPR DFU test"
+
+config VPR_TEST_MODEM
+	bool "Also run the install with the modem initialized"
+
+source "Kconfig.zephyr"
